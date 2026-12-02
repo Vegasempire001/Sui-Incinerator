@@ -1,0 +1,14 @@
+{
+  "name": "sui-incinerator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "node --test",
+    "smoke": "node scripts/testnet-smoke.mjs",
+    "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "@mysten/sui": "1.30.0"
+  }
+}

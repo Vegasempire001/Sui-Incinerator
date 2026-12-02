@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sui Incinerator</title>
+<link rel="stylesheet" href="styles.css">
+<!-- Library versions live here, and only here. -->
+<script type="importmap">
+{ "imports": {
+  "@mysten/sui/client": "https://esm.sh/@mysten/sui@1.30.0/client",
+  "@mysten/sui/transactions": "https://esm.sh/@mysten/sui@1.30.0/transactions",
+  "@wallet-standard/app": "https://esm.sh/@wallet-standard/app@1.1.0"
+} }
+</script>
+</head>
+<body>
+<main>
+<h1>Sui Incinerator</h1>
+<p class="sub">Clean up the coins in your wallet. Merging duplicate coin objects and deleting empty ones returns most of their storage deposit to you.</p>
+<div class="bar">
+  <select id="net" aria-label="Network"><option>testnet</option><option>mainnet</option></select>
+  <select id="wal" aria-label="Wallet"></select>
+  <button id="connect">Connect wallet</button>
+</div>
+<div id="msg" role="status"></div>
+<p class="note" id="camp" hidden></p>
+<div class="list" id="list" hidden></div>
+<h2 id="nfth" hidden>NFTs and collectibles</h2>
+<div class="list" id="nfts" hidden></div>
+<div id="out" hidden>
+  <div class="net"><span id="amt">0</span><small>SUI estimated net</small></div>
+  <p class="note" id="detail"></p>
+  <p class="note" id="feeline"></p>
+  <p class="note" id="claim"></p>
+  <div class="bar"><button id="prev">Preview refund</button><button id="run" class="go" disabled>Clean up</button></div>
+</div>
+<details id="admin"><summary>Campaign verifier (for organisers)</summary>
+<p class="note">Paste claimed transaction digests, one per line. Each one is checked on-chain: who sent it and how many campaign objects went to the burn address. Set CAMPAIGN in src/config.js first.</p>
+<textarea id="digests" aria-label="Transaction digests"></textarea>
+<div class="bar"><button id="verify">Verify claims</button></div>
+<pre id="vout"></pre>
+</details>
+<p class="note">Tidy merges duplicate coins of one type into a single coin and deletes empty ones. Burn sends the coins to a dead address: it clears your wallet but returns no refund, and it can’t be undone. Test on testnet first. If an NFT can’t be transferred, the preview fails: set it to Leave alone.</p>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+:root{--bg:#eef1f4;--fg:#101c26;--mut:#5d6b78;--card:#fff;--bd:#d3dae1;--acc:#d9480f;--ok:#2b8a3e;--bad:#c92a2a}
+@media(prefers-color-scheme:dark){:root{--bg:#0e151c;--fg:#e8edf2;--mut:#8a98a6;--card:#16212b;--bd:#27343f;--acc:#ff7a3d;--ok:#69db7c;--bad:#ff8787}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 "Avenir Next",Avenir,"Segoe UI",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:28px 16px 64px}
+h1{font-size:2rem;margin:0 0 4px;letter-spacing:-.02em}
+p.sub{margin:0 0 20px;color:var(--mut);max-width:60ch}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+select,button{font:inherit;padding:9px 14px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+button{cursor:pointer;font-weight:600}
+button.go{background:var(--acc);border-color:var(--acc);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#msg{min-height:1.5em;margin:8px 0;color:var(--mut)}
+#msg.err{color:var(--bad)} #msg.ok{color:var(--ok)}
+.list{border:1px solid var(--bd);border-radius:10px;background:var(--card);overflow-x:auto}
+.row{display:grid;grid-template-columns:minmax(120px,1.2fr) 1fr 150px;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--bd);min-width:520px}
+.row:last-child{border-bottom:0}
+.sym{font-weight:700}.meta{color:var(--mut);font-size:.85rem}
+.net{margin:20px 0 6px;font-size:2.6rem;font-weight:800;letter-spacing:-.03em}
+.net small{font-size:1rem;font-weight:500;color:var(--mut);margin-left:6px}
+.note{font-size:.88rem;color:var(--mut);max-width:62ch}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.85em}
+.badge{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:99px;background:var(--acc);color:#fff;font-size:.75rem;font-weight:600}
+h2{font-size:1.15rem;margin:28px 0 8px}
+textarea{width:100%;min-height:90px;font:.85rem ui-monospace,Menlo,monospace;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
+details{margin-top:24px;border:1px solid var(--bd);border-radius:10px;background:var(--card);padding:10px 14px}
+summary{cursor:pointer;font-weight:700}
+pre{white-space:pre-wrap;font-size:.85rem;margin:8px 0 0}
