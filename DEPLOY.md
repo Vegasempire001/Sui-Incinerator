@@ -3,9 +3,10 @@
 The site is static, so any static host works. Every option below runs `npm run build`, which writes the deployable site to `dist/` with a Content-Security-Policy that allows only this site, the `esm.sh` libraries, and Sui RPC nodes.
 
 ## Before you launch
+0. Public Sui nodes are rate-limited. For anything beyond early testing, set a provider's gRPC-Web URL in `RPC` in `src/config.js`.
 1. Run `ADDRESS=0xYourAddress npm run smoke` on testnet and check the numbers look right.
 2. Do one real tidy on testnet through the page with your own wallet.
-3. In `src/config.js`, set your fee (or leave the address empty for no fee) and your campaign. If you charge a fee, say so on the page.
+3. In `src/config.js`, set `FEE.address` to your platform wallet (leave it empty for no fee) and set your campaign. The FAQ text is generated from your fee settings when you build, and the preview always shows the exact fee before anyone signs.
 4. Decide the default network. Testnet is preselected. Set `DEFAULT_NETWORK=mainnet` only after steps 1 and 2.
 5. Use a domain you control and tell people the exact address. Fake copies of cleanup tools are the main risk to users.
 
@@ -25,4 +26,14 @@ Connect the repository. Netlify reads `netlify.toml`. For Cloudflare Pages set b
 Import the repository. `vercel.json` sets the build and output folder.
 
 ## After changing the import map
-Update the `@mysten/sui` version in `package.json` as well, then run `npm install` and `npm test`. The build refuses to run if the two versions differ.
+Update the `@mysten/sui` version in `package.json` as well (the import map lists the `grpc` and `transactions` entries), then run `npm install` and `npm test`. The build refuses to run if the two versions differ.
+
+## Platform fee wallet
+The wallet that receives the platform's share is set at build time, so you don't have to edit code:
+
+- **GitHub Pages:** repository Settings, Secrets and variables, Actions, Variables tab, add `FEE_ADDRESS` with your Sui address. The next push uses it.
+- **Netlify, Cloudflare Pages, Vercel:** add an environment variable named `FEE_ADDRESS`.
+- **Building on your own computer (Windows):** `set FEE_ADDRESS=0xYourAddress` then `npm run build`.
+- **Or** put the address in `FEE.address` in `src/config.js`.
+
+Leave it empty and no fee is charged, and the FAQ says so. The address is public, so it is a variable and not a secret. The build refuses an invalid address. Rates are in `FEE` in `src/config.js`: the platform share with and without a referrer, and the referrer share, all as a percentage of the amount claimed (before network gas). The FAQ names the referral share and says a little fee is taken, without stating the platform's own rate.

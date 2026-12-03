@@ -23,6 +23,7 @@ jobs:
       - run: npm run build
         env:
           DEFAULT_NETWORK: ${{ vars.DEFAULT_NETWORK }}
+          FEE_ADDRESS: ${{ vars.FEE_ADDRESS }}
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

@@ -1,61 +1,167 @@
 import { makeClient, scanCoins, scanNfts } from "./scan.js";
-import { listWallets, onWalletsChange, connect, signAndExecute } from "./wallet.js";
-import { buildTx, preview, feeFor } from "./tx.js";
+import { listWallets, onWalletsChange, connect, disconnect, signAndExecute } from "./wallet.js";
+import { buildTx, preview, feeFor, estimateGroup, actualNet } from "./tx.js";
 import { claimLine, verifyDigests } from "./campaign.js";
+import { describePlan } from "./classify.js";
+import { loadStats, addStats, statsLine } from "./stats.js";
+import { pool, norm, toAddress, looksSecret } from "./utils.js";
 import { CAMPAIGN } from "./config.js";
-import { $, say, render, renderWallets, renderBanner } from "./ui.js";
+import { $, say, render, renderBanner, showPicker, hidePicker, setConnected, setDisconnected, clearResults, showPlan } from "./ui.js";
 
-const ref = new URLSearchParams(location.search).get("ref") || "";
-const state = { wallets: [], wallet: null, account: null, client: null, groups: [], nfts: [], fee: 0 };
+const ref = toAddress(new URLSearchParams(location.search).get("ref") || "") || "";
+// owner = the address being looked at (anyone's); account = the connected wallet, if any.
+const state = { owner: null, wallet: null, account: null, client: null, groups: [], nfts: [], fee: 0, split: null, plan: null, showBurn: false };
 const network = () => $("#net").value;
-
-// Any change to selections invalidates the last preview.
-const onChange = () => { $("#run").disabled = true; };
+const store = (() => { try { return window.localStorage; } catch { return null; } })();
+const showStats = () => { $("#stats").textContent = statsLine(loadStats(store, network())); };
 const guard = fn => async () => { try { await fn(); } catch (e) { say(e.message || String(e), "err"); } };
 
-async function scan() {
-  const owner = state.account.address;
+// Claiming needs the connected wallet to be the scanned address, a plan, and (for burns) a ticked box.
+const connectedHere = () => !!state.account && !!state.owner && norm(state.account.address) === norm(state.owner);
+const syncRun = () => { $("#run").disabled = !(connectedHere() && state.plan && (!state.plan.hasBurn || $("#confirm").checked)); };
+$("#confirm").onchange = syncRun;
+
+// Re-simulates the chosen actions for the scanned address and updates the headline number.
+let seq = 0;
+async function refreshPreview() {
+  const mine = ++seq;
+  Object.assign(state, { plan: null, fee: 0, split: null });
+  clearResults();
+  const tx = buildTx({ ...state, sender: state.owner });
+  if (!tx.getData().commands.length) { $("#detail").textContent = "Nothing is selected to clean up."; return; }
+  try {
+    const { net, claimed, detail } = await preview(state.client, tx, state.owner);
+    if (mine !== seq) return;
+    const { split, total, text } = feeFor(claimed, ref, state.owner, net);
+    Object.assign(state, { split, fee: total, plan: describePlan(state) });
+    $("#amt").textContent = (claimed - total / 1e9).toFixed(5);
+    $("#detail").textContent = detail;
+    $("#feeline").textContent = text;
+    showPlan(state.plan);
+    $("#confirm").checked = false;
+    syncRun();
+  } catch (e) {
+    if (mine === seq) { $("#detail").textContent = ""; say(e.message || String(e), "err"); }
+  }
+}
+
+// Any change to the selections.
+const onChange = () => { refreshPreview(); };
+
+async function scanAddress(owner) {
+  Object.assign(state, { owner, client: makeClient(network()), plan: null });
+  say("Scanning…");
   state.groups = await scanCoins(state.client, owner);
   state.nfts = await scanNfts(state.client, owner);
   render(state, onChange);
-  say(state.groups.length ? `${state.groups.length} coin types found. Choose an action for each.` : "No coins other than SUI in this wallet.",
-      state.groups.length ? "" : "ok");
+  $("#out").hidden = false;
+  showStats();
+  await estimate(owner);
+  await refreshPreview();
 }
 
-function refreshWallets() {
-  state.wallets = listWallets();
-  renderWallets(state.wallets);
+// Simulates each tidy-able row alone, so the page shows which ones return more than they cost.
+async function estimate(owner) {
+  const rows = state.groups.filter(g => g.tidy);
+  if (!rows.length) {
+    say(state.groups.length ? "Nothing to tidy here. Every coin type is a single coin with a balance." : "No coins other than SUI in this wallet.", "ok");
+    return;
+  }
+  say("Estimating refunds…");
+  await pool(rows, 3, async g => {
+    try { Object.assign(g, await estimateGroup(state.client, g, owner)); } catch { g.net = null; g.claimed = null; }
+    if (g.auto && g.net !== null && g.net <= 0) g.act = "none"; // costs more than it returns
+  });
+  if (state.owner !== owner) return;
+  render(state, onChange);
+  say(`${rows.length} coin type${rows.length > 1 ? "s" : ""} can be tidied. Rows with a + return more than they cost.`);
 }
 
-$("#connect").onclick = guard(async () => {
-  if (!state.wallets.length) return say("No Sui wallet found. Install a Sui wallet extension and reload.", "err");
-  state.wallet = state.wallets[+$("#wal").value];
-  state.account = await connect(state.wallet);
-  state.client = makeClient(network());
-  say("Scanning coins…");
-  await scan();
+$("#scan").onclick = guard(async () => {
+  const raw = $("#addr").value;
+  if (looksSecret(raw)) {
+    $("#addr").value = "";
+    return say("That looks like a seed phrase or private key. Never paste those anywhere. Paste only your public wallet address, which starts with 0x.", "err");
+  }
+  const owner = toAddress(raw);
+  if (!owner) return say("That isn’t a valid Sui address. It starts with 0x followed by up to 64 letters and numbers.", "err");
+  await scanAddress(owner);
 });
+$("#addr").onkeydown = e => { if (e.key === "Enter") $("#scan").click(); };
 
-$("#prev").onclick = guard(async () => {
-  const tx = buildTx({ ...state, sender: state.account.address });
-  const { net, detail } = await preview(state.client, tx, state.account.address);
-  const { fee, text } = feeFor(net, ref);
-  state.fee = fee;
-  $("#amt").textContent = net.toFixed(5);
-  $("#detail").textContent = detail;
-  $("#feeline").textContent = text;
-  $("#run").disabled = false;
-  say("Preview ready.", "ok");
+// Changing network (only possible while disconnected) clears the previous scan.
+$("#net").onchange = () => {
+  seq++;
+  Object.assign(state, { owner: null, client: null, groups: [], nfts: [], fee: 0, plan: null });
+  render(state, onChange);
+  $("#out").hidden = true;
+  $("#stats").textContent = "";
+  clearResults();
+  say("");
+};
+
+$("#showburn").onchange = () => {
+  state.showBurn = $("#showburn").checked;
+  if (!state.showBurn) {
+    state.groups.forEach(g => { if (g.act === "burn") g.act = g.tidy ? "tidy" : "none"; });
+    state.nfts.forEach(n => { n.act = "none"; });
+  }
+  render(state, onChange);
+  refreshPreview();
+};
+
+// Wallets are not looked up at all until the person clicks Connect.
+let stopWatching = () => {};
+function closePicker() {
+  stopWatching();
+  stopWatching = () => {};
+  hidePicker();
+}
+
+const pick = wallet => guard(async () => {
+  closePicker();
+  const account = await connect(wallet);
+  Object.assign(state, { wallet, account });
+  setConnected(account, wallet);
+  if (!state.owner || norm(account.address) !== norm(state.owner)) {
+    const hadScan = !!state.owner;
+    $("#addr").value = account.address;
+    await scanAddress(account.address);
+    if (hadScan) say("Your connected wallet differs from the address you scanned, so your wallet was scanned instead.");
+  } else {
+    syncRun();
+  }
+})();
+
+function openPicker() {
+  const show = () => showPicker(listWallets(), pick, closePicker);
+  stopWatching = onWalletsChange(show); // wallets that finish loading while the list is open
+  show();
+}
+document.querySelectorAll(".js-connect").forEach(b => { b.onclick = openPicker; });
+document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("#picker").hidden) closePicker(); });
+
+$("#disconnect").onclick = guard(async () => {
+  await disconnect(state.wallet);
+  Object.assign(state, { wallet: null, account: null });
+  setDisconnected();
+  syncRun();
+  say("Disconnected. The scan results above are still shown.");
 });
 
 $("#run").onclick = guard(async () => {
+  if (!connectedHere()) return;
   const sender = state.account.address;
-  const tx = buildTx({ ...state, fee: state.fee, ref, sender });
+  const { objects } = describePlan(state);
+  const tx = buildTx({ ...state, ref, sender });
   const res = await signAndExecute(state.wallet, state.account, network(), tx);
   $("#run").disabled = true;
   $("#claim").textContent = claimLine(sender, state.groups, state.nfts, res.digest);
-  await scan();
-  say("Done. Transaction " + res.digest, "ok");
+  say("Confirming on-chain…");
+  const net = await actualNet(state.client, res.digest, state.fee);
+  if (net !== null) addStats(store, network(), { sui: net, objects });
+  await scanAddress(state.owner);
+  say("Done. Transaction " + res.digest + (net !== null ? ` Net ${net.toFixed(5)} SUI.` : ""), "ok");
 });
 
 $("#verify").onclick = guard(async () => {
@@ -64,6 +170,7 @@ $("#verify").onclick = guard(async () => {
   $("#vout").textContent = await verifyDigests(makeClient(network()), digests);
 });
 
-refreshWallets();
-onWalletsChange(refreshWallets);
 renderBanner();
+
+// Respect reduced-motion settings: freeze the hero animation on a still frame.
+if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelector(".hero-art svg")?.pauseAnimations();

@@ -5,6 +5,10 @@ const supported = w => w.features["sui:signAndExecuteTransaction"] || w.features
 export const listWallets = () => getWallets().get().filter(supported);
 export const onWalletsChange = cb => getWallets().on("register", cb);
 
+export async function disconnect(wallet) {
+  try { await wallet.features["standard:disconnect"]?.disconnect(); } catch { /* not every wallet supports it */ }
+}
+
 export async function connect(wallet) {
   const r = await wallet.features["standard:connect"].connect();
   return (r.accounts && r.accounts[0]) || wallet.accounts[0];

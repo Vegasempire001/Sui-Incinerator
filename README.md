@@ -1,6 +1,6 @@
 # Sui Incinerator
 
-A wallet cleanup tool for Sui. It merges duplicate coin objects and deletes empty ones to recover storage deposits, and can burn coins and NFTs to a dead address. Optional service fee, referral links and burn-to-earn campaigns.
+A wallet cleanup tool for Sui. It merges duplicate coin objects and deletes empty ones to recover storage deposits, and can burn coins and NFTs to a dead address. Optional service fee (20% to the platform, or 10% plus 20% to a referrer), referral links and burn-to-earn campaigns.
 
 ## Run it
 There is no build step, but it must be served over HTTP (browsers block ES modules from `file://`).
@@ -10,7 +10,7 @@ There is no build step, but it must be served over HTTP (browsers block ES modul
 To deploy, upload the folder to any static host (Netlify, Vercel, GitHub Pages, Cloudflare Pages).
 
 ## Configure
-Edit `src/config.js`: the `FEE` object (address, rate, referral share) and the `CAMPAIGN` object (name, target type strings, points per object).
+Edit `src/config.js`: the `FEE` object (platform address and the platform and referrer shares) and the `CAMPAIGN` object (name, target type strings, points per object).
 Library versions are pinned in the import map in `index.html`.
 
 ## Layout
@@ -44,7 +44,20 @@ Set `NETWORK=mainnet` to switch from testnet. The `@mysten/sui` version in `pack
 
 Writes the site to `dist/` with a Content-Security-Policy. See `DEPLOY.md` for GitHub Pages (with a test gate), Netlify, Cloudflare Pages and Vercel.
 
+## Network access
+Sui switched off its public JSON-RPC in 2026, so this tool uses the SDK's gRPC-Web client (`@mysten/sui/grpc`). The endpoints are listed in `RPC` in `src/config.js`. The public Sui nodes are rate-limited development endpoints; for a busy launch, put a provider's gRPC-Web URL there. The build adds those hosts to the Content-Security-Policy automatically.
+
 ## Notes
 - Test on testnet first. This has not been run against a live network.
 - Burning returns no refund. Only Tidy does.
 - Never ship with a fee unless it is disclosed clearly to users.
+
+## Platform fee wallet
+The wallet that receives the platform's share is set at build time, so you don't have to edit code:
+
+- **GitHub Pages:** repository Settings, Secrets and variables, Actions, Variables tab, add `FEE_ADDRESS` with your Sui address. The next push uses it.
+- **Netlify, Cloudflare Pages, Vercel:** add an environment variable named `FEE_ADDRESS`.
+- **Building on your own computer (Windows):** `set FEE_ADDRESS=0xYourAddress` then `npm run build`.
+- **Or** put the address in `FEE.address` in `src/config.js`.
+
+Leave it empty and no fee is charged, and the FAQ says so. The address is public, so it is a variable and not a secret. The build refuses an invalid address. Rates are in `FEE` in `src/config.js`: the platform share with and without a referrer, and the referrer share, all as a percentage of the amount claimed (before network gas). The FAQ names the referral share and says a little fee is taken, without stating the platform's own rate.

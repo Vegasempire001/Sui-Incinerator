@@ -3,46 +3,202 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sui Incinerator</title>
+<title>Sui Incinerator | Reclaim hidden SUI from empty coin objects</title>
+<meta name="description" content="Scan any Sui wallet for free to see how much SUI is locked in empty and duplicate coin objects. Connect only if you decide to claim it.">
 <link rel="stylesheet" href="styles.css">
 <!-- Library versions live here, and only here. -->
 <script type="importmap">
 { "imports": {
-  "@mysten/sui/client": "https://esm.sh/@mysten/sui@1.30.0/client",
-  "@mysten/sui/transactions": "https://esm.sh/@mysten/sui@1.30.0/transactions",
+  "@mysten/sui/grpc": "https://esm.sh/@mysten/sui@2.39.1/grpc",
+  "@mysten/sui/transactions": "https://esm.sh/@mysten/sui@2.39.1/transactions",
   "@wallet-standard/app": "https://esm.sh/@wallet-standard/app@1.1.0"
 } }
 </script>
 </head>
 <body>
-<main>
-<h1>Sui Incinerator</h1>
-<p class="sub">Clean up the coins in your wallet. Merging duplicate coin objects and deleting empty ones returns most of their storage deposit to you.</p>
-<div class="bar">
-  <select id="net" aria-label="Network"><option>testnet</option><option>mainnet</option></select>
-  <select id="wal" aria-label="Wallet"></select>
-  <button id="connect">Connect wallet</button>
-</div>
+<div class="announce">Scan any Sui wallet for free. Connect only if you decide to claim.</div>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="#top">Sui Incinerator</a>
+    <nav aria-label="Main"><a href="#scan-area">Scan</a><a href="#how">How it works</a><a href="#faqh">FAQ</a></nav>
+    <button class="pill js-connect">Connect wallet</button>
+  </div>
+</header>
+
+<section class="hero" id="scan-area" aria-label="Scan a wallet">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+    <h1 id="top">Reclaim your hidden SUI</h1>
+    <p class="lead">Empty and duplicate coin objects lock up small storage deposits. See how much is yours before you connect anything.</p>
+    <div class="scanrow">
+      <input id="addr" type="text" autocomplete="off" spellcheck="false" placeholder="Paste a public 0x… wallet address" aria-label="Sui wallet address">
+      <select id="net" aria-label="Network"><option>testnet</option><option>mainnet</option></select>
+      <button id="scan" class="ghost">Scan wallet <span aria-hidden="true">→</span></button>
+    </div>
+    <p class="hero-note">Public addresses only. We’ll never ask for a seed phrase or private key.</p>
+    <div class="cta">
+      <button class="ghost js-connect">Connect wallet <span aria-hidden="true">→</span></button>
+      <a class="ghost" href="#how">How it works <span aria-hidden="true">→</span></a>
+    </div>
+    </div>
+    <div class="hero-art" aria-hidden="true">
+  <svg viewBox="0 0 520 380" xmlns="http://www.w3.org/2000/svg" focusable="false">
+    <defs>
+      <linearGradient id="ironGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#434c57"/><stop offset="1" stop-color="#232830"/></linearGradient>
+      <linearGradient id="fireGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ffd166"/><stop offset=".55" stop-color="#ff8a00"/><stop offset="1" stop-color="#e63900"/></linearGradient>
+      <radialGradient id="mouthGlow" cx=".5" cy="1" r=".9"><stop offset="0" stop-color="#ffd166"/><stop offset=".5" stop-color="#ff6a00"/><stop offset="1" stop-color="#5a1500"/></radialGradient>
+      <radialGradient id="spill" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ff8a00" stop-opacity=".55"/><stop offset="1" stop-color="#ff8a00" stop-opacity="0"/></radialGradient>
+      <radialGradient id="coinGrad" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff0a0"/><stop offset=".55" stop-color="#f2b705"/><stop offset="1" stop-color="#b8860b"/></radialGradient>
+      <linearGradient id="bagGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8b676"/><stop offset="1" stop-color="#8f6a2f"/></linearGradient>
+      <clipPath id="mouthClip"><path d="M88 340 V262 a50 50 0 0 1 100 0 V340Z"/></clipPath>
+    </defs>
+    <ellipse cx="260" cy="348" rx="238" ry="13" fill="#000" fill-opacity=".22"/>
+    <circle cx="140" cy="58" r="6" fill="#dfe5ea" opacity="0">
+      <animate attributeName="cy" values="58;4" dur="3.2s" begin="0s" repeatCount="indefinite"/>
+      <animate attributeName="cx" values="140;152" dur="3.2s" begin="0s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;22" dur="3.2s" begin="0s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;.5;0" dur="3.2s" begin="0s" repeatCount="indefinite"/>
+    </circle><circle cx="140" cy="58" r="6" fill="#dfe5ea" opacity="0">
+      <animate attributeName="cy" values="58;4" dur="3.2s" begin="-1.07s" repeatCount="indefinite"/>
+      <animate attributeName="cx" values="140;152" dur="3.2s" begin="-1.07s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;22" dur="3.2s" begin="-1.07s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;.5;0" dur="3.2s" begin="-1.07s" repeatCount="indefinite"/>
+    </circle><circle cx="140" cy="58" r="6" fill="#dfe5ea" opacity="0">
+      <animate attributeName="cy" values="58;4" dur="3.2s" begin="-2.14s" repeatCount="indefinite"/>
+      <animate attributeName="cx" values="140;152" dur="3.2s" begin="-2.14s" repeatCount="indefinite"/>
+      <animate attributeName="r" values="6;22" dur="3.2s" begin="-2.14s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values="0;.5;0" dur="3.2s" begin="-2.14s" repeatCount="indefinite"/>
+    </circle>
+    <rect x="118" y="70" width="44" height="112" rx="4" fill="url(#ironGrad)" stroke="#5b6773"/>
+    <rect x="109" y="62" width="62" height="14" rx="3" fill="#1c2127" stroke="#5b6773"/>
+    <ellipse cx="138" cy="300" rx="130" ry="92" fill="url(#spill)"><animate attributeName="opacity" values=".75;1;.8;1;.75" dur="1.3s" repeatCount="indefinite"/></ellipse>
+    <rect x="48" y="170" width="190" height="170" rx="14" fill="url(#ironGrad)" stroke="#5b6773" stroke-width="2"/>
+    <rect x="48" y="204" width="190" height="6" fill="#14181d" fill-opacity=".55"/>
+    <rect x="48" y="306" width="190" height="6" fill="#14181d" fill-opacity=".55" opacity="0"/>
+    <circle cx="66" cy="188" r="3.5" fill="#5b6773"/><circle cx="220" cy="188" r="3.5" fill="#5b6773"/><circle cx="66" cy="322" r="3.5" fill="#5b6773"/><circle cx="220" cy="322" r="3.5" fill="#5b6773"/>
+    <path d="M84 340 V262 a54 54 0 0 1 108 0 V340Z" fill="#0f1317" stroke="#6b7783" stroke-width="3"/>
+    <g clip-path="url(#mouthClip)">
+      <rect x="88" y="200" width="100" height="140" fill="url(#mouthGlow)"/>
+      <g transform="translate(112 338) scale(0.9)"><g>
+        <animateTransform attributeName="transform" type="scale" values="1 1;1.07 1.22;.95 .9;1 1" dur=".9s" begin="0s" repeatCount="indefinite"/>
+        <path d="M0 0 C-15 -22 -9 -42 0 -64 C9 -42 15 -22 0 0Z" fill="url(#fireGrad)"/>
+        <path d="M0 0 C-15 -22 -9 -42 0 -64 C9 -42 15 -22 0 0Z" fill="#fff1b8" transform="scale(.5)"/>
+      </g></g><g transform="translate(138 338) scale(1.3)"><g>
+        <animateTransform attributeName="transform" type="scale" values="1 1;1.07 1.22;.95 .9;1 1" dur=".9s" begin="-0.3s" repeatCount="indefinite"/>
+        <path d="M0 0 C-15 -22 -9 -42 0 -64 C9 -42 15 -22 0 0Z" fill="url(#fireGrad)"/>
+        <path d="M0 0 C-15 -22 -9 -42 0 -64 C9 -42 15 -22 0 0Z" fill="#fff1b8" transform="scale(.5)"/>
+      </g></g><g transform="translate(164 338) scale(0.85)"><g>
+        <animateTransform attributeName="transform" type="scale" values="1 1;1.07 1.22;.95 .9;1 1" dur=".9s" begin="-0.6s" repeatCount="indefinite"/>
+        <path d="M0 0 C-15 -22 -9 -42 0 -64 C9 -42 15 -22 0 0Z" fill="url(#fireGrad)"/>
+        <path d="M0 0 C-15 -22 -9 -42 0 -64 C9 -42 15 -22 0 0Z" fill="#fff1b8" transform="scale(.5)"/>
+      </g></g>
+    </g>
+    <rect x="232" y="199" width="46" height="36" rx="9" fill="url(#ironGrad)" stroke="#5b6773" stroke-width="2"/>
+    <ellipse cx="277" cy="217" rx="7" ry="17" fill="#11151a" stroke="#6b7783" stroke-width="2"/>
+    <ellipse cx="277" cy="217" rx="3.5" ry="11" fill="#ffb300"><animate attributeName="opacity" values="1;.55;1" dur=".7s" repeatCount="indefinite"/></ellipse>
+    <g opacity="0">
+      <animateMotion dur="2.6s" begin="-0.0s" repeatCount="indefinite" path="M276,218 C298,62 392,52 412,200"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.88;1" dur="2.6s" begin="-0.0s" repeatCount="indefinite"/>
+      <ellipse rx="13" ry="13" fill="url(#coinGrad)" stroke="#a87400" stroke-width="2"><animate attributeName="rx" values="13;4;13" dur=".55s" begin="-0.0s" repeatCount="indefinite"/></ellipse>
+      <ellipse rx="8" ry="8" fill="none" stroke="#b98500" stroke-width="1.5"><animate attributeName="rx" values="8;2.5;8" dur=".55s" begin="-0.0s" repeatCount="indefinite"/></ellipse>
+    </g><g opacity="0">
+      <animateMotion dur="2.6s" begin="-0.52s" repeatCount="indefinite" path="M276,218 C314,94 382,24 410,196"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.88;1" dur="2.6s" begin="-0.52s" repeatCount="indefinite"/>
+      <ellipse rx="13" ry="13" fill="url(#coinGrad)" stroke="#a87400" stroke-width="2"><animate attributeName="rx" values="13;4;13" dur=".55s" begin="-0.52s" repeatCount="indefinite"/></ellipse>
+      <ellipse rx="8" ry="8" fill="none" stroke="#b98500" stroke-width="1.5"><animate attributeName="rx" values="8;2.5;8" dur=".55s" begin="-0.52s" repeatCount="indefinite"/></ellipse>
+    </g><g opacity="0">
+      <animateMotion dur="2.6s" begin="-1.04s" repeatCount="indefinite" path="M276,218 C298,62 392,52 412,200"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.88;1" dur="2.6s" begin="-1.04s" repeatCount="indefinite"/>
+      <ellipse rx="13" ry="13" fill="url(#coinGrad)" stroke="#a87400" stroke-width="2"><animate attributeName="rx" values="13;4;13" dur=".55s" begin="-1.04s" repeatCount="indefinite"/></ellipse>
+      <ellipse rx="8" ry="8" fill="none" stroke="#b98500" stroke-width="1.5"><animate attributeName="rx" values="8;2.5;8" dur=".55s" begin="-1.04s" repeatCount="indefinite"/></ellipse>
+    </g><g opacity="0">
+      <animateMotion dur="2.6s" begin="-1.56s" repeatCount="indefinite" path="M276,218 C314,94 382,24 410,196"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.88;1" dur="2.6s" begin="-1.56s" repeatCount="indefinite"/>
+      <ellipse rx="13" ry="13" fill="url(#coinGrad)" stroke="#a87400" stroke-width="2"><animate attributeName="rx" values="13;4;13" dur=".55s" begin="-1.56s" repeatCount="indefinite"/></ellipse>
+      <ellipse rx="8" ry="8" fill="none" stroke="#b98500" stroke-width="1.5"><animate attributeName="rx" values="8;2.5;8" dur=".55s" begin="-1.56s" repeatCount="indefinite"/></ellipse>
+    </g><g opacity="0">
+      <animateMotion dur="2.6s" begin="-2.08s" repeatCount="indefinite" path="M276,218 C298,62 392,52 412,200"/>
+      <animate attributeName="opacity" values="0;1;1;0" keyTimes="0;.08;.88;1" dur="2.6s" begin="-2.08s" repeatCount="indefinite"/>
+      <ellipse rx="13" ry="13" fill="url(#coinGrad)" stroke="#a87400" stroke-width="2"><animate attributeName="rx" values="13;4;13" dur=".55s" begin="-2.08s" repeatCount="indefinite"/></ellipse>
+      <ellipse rx="8" ry="8" fill="none" stroke="#b98500" stroke-width="1.5"><animate attributeName="rx" values="8;2.5;8" dur=".55s" begin="-2.08s" repeatCount="indefinite"/></ellipse>
+    </g>
+    <ellipse cx="412" cy="342" rx="62" ry="8" fill="#000" fill-opacity=".25"/>
+    <path d="M385 214 C338 250 334 332 372 340 L452 340 C490 332 486 250 435 214Z" fill="url(#bagGrad)" stroke="#6e4f1c" stroke-width="2"/>
+    <path d="M390 214 L394 196 L430 196 L434 214Z" fill="#b98d4a" stroke="#6e4f1c" stroke-width="2"/>
+    <rect x="388" y="205" width="48" height="9" rx="4.5" fill="#7a5a22"/>
+    <path d="M391 196 C398 178 405 190 411 176 C417 190 426 178 433 196Z" fill="#c79f5a" stroke="#6e4f1c" stroke-width="2"/>
+    <text x="411" y="304" text-anchor="middle" font-size="30" font-weight="700" fill="#5b3f12" fill-opacity=".85" font-family="Avenir Next, Segoe UI, system-ui, sans-serif">SUI</text>
+    <path d="M0,-8 L2,-2 L8,0 L2,2 L0,8 L-2,2 L-8,0 L-2,-2Z" fill="#fff6c8" transform="translate(455 190)" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="0s" repeatCount="indefinite"/></path><path d="M0,-8 L2,-2 L8,0 L2,2 L0,8 L-2,2 L-8,0 L-2,-2Z" fill="#fff6c8" transform="translate(372 168)" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="-0.6s" repeatCount="indefinite"/></path><path d="M0,-8 L2,-2 L8,0 L2,2 L0,8 L-2,2 L-8,0 L-2,-2Z" fill="#fff6c8" transform="translate(470 236)" opacity="0"><animate attributeName="opacity" values="0;1;0" dur="1.8s" begin="-1.2s" repeatCount="indefinite"/></path>
+  </svg>
+    </div>
+  </div>
+</section>
+<div class="strip"><div class="wrap strip-in"><span>Non-custodial</span><span>Free to scan</span><span>Open source</span><span>You sign every transaction</span></div></div>
+
+<main class="wrap main">
+<div class="list" id="picker" role="dialog" aria-label="Choose a wallet" hidden></div>
 <div id="msg" role="status"></div>
+<p class="note" id="stats"></p>
 <p class="note" id="camp" hidden></p>
-<div class="list" id="list" hidden></div>
-<h2 id="nfth" hidden>NFTs and collectibles</h2>
-<div class="list" id="nfts" hidden></div>
-<div id="out" hidden>
-  <div class="net"><span id="amt">0</span><small>SUI estimated net</small></div>
+
+<section id="out" hidden aria-label="Result">
+  <div class="net"><span id="amt">0</span><small>SUI you’d receive</small></div>
   <p class="note" id="detail"></p>
   <p class="note" id="feeline"></p>
+  <ul class="plan" id="plan" aria-label="What will happen" hidden></ul>
+  <label class="note" id="confirmrow" hidden><input type="checkbox" id="confirm"> I understand burning can’t be undone.</label>
   <p class="note" id="claim"></p>
-  <div class="bar"><button id="prev">Preview refund</button><button id="run" class="go" disabled>Clean up</button></div>
-</div>
+  <div class="bar">
+    <button class="go js-connect">Connect wallet to claim</button>
+    <span id="acct" class="acct" hidden></span>
+    <button id="run" class="go" disabled>Clean up</button>
+    <button id="disconnect" hidden>Disconnect</button>
+  </div>
+</section>
+
+<section id="rows" hidden aria-label="Coins found">
+  <h2>What was found</h2>
+  <div class="list" id="list"></div>
+  <label class="note"><input type="checkbox" id="showburn"> Show burning options (advanced)</label>
+  <h2 id="nfth" hidden>NFTs and collectibles</h2>
+  <div class="list" id="nfts" hidden></div>
+</section>
+
+<section id="how" class="how" aria-labelledby="howh">
+  <h2 id="howh">How it works</h2>
+  <ol class="steps">
+    <li><strong>Scan</strong><span>Paste any public Sui address. Nothing is connected and nothing is signed.</span></li>
+    <li><strong>Review</strong><span>See which coins are empty or duplicated, what each would return, and what stays untouched.</span></li>
+    <li><strong>Claim</strong><span>Connect the wallet that owns the address and approve one transaction. Burning is an optional advanced extra.</span></li>
+  </ol>
+  <details class="safe"><summary>Is this safe?</summary><p class="note">Scanning only reads public blockchain data. If you claim, your wallet shows what the transaction does and asks you to approve it, and nothing can happen without your signature. We never see your keys. Always check you’re on the address you were given, and never share your seed phrase with anyone.</p></details>
+</section>
+
+<section class="faq" aria-labelledby="faqh">
+  <h2 id="faqh">Frequently asked questions</h2>
+  <details><summary>What does this tool do?</summary><p class="note">It finds empty coin objects (zero balance) and duplicate coin objects of the same type in a Sui wallet. Deleting the empty ones and merging the duplicates frees the storage deposit Sui charged when those objects were created, and most of it comes back to you.</p></details>
+  <details><summary>Do I have to connect my wallet to check?</summary><p class="note">No. Paste any public Sui address and the tool reads public blockchain data and simulates the cleanup to estimate what you’d get. You only connect if you decide to claim, and only the wallet that owns the address can sign for it.</p></details>
+  <details><summary>How accurate is the amount?</summary><p class="note">It’s a simulation of the exact cleanup against the wallet’s current contents, and the number shown is what you’d keep after our fee. It can shift slightly if the wallet changes before you sign. The real result is shown once the transaction finishes.</p></details>
+  <details><summary>Why is my amount small, or zero?</summary><p class="note">Each Sui object holds only a small deposit, so a few objects return a small amount, and gas can be higher than that. Rows that would cost more than they return are switched off automatically.</p></details>
+  <details><summary>Will tidying change my token balances?</summary><p class="note">No. Merging combines coins of the same type into one, so your total stays the same. Only empty coin objects are deleted.</p></details>
+  <details><summary>Why isn’t SUI itself listed?</summary><p class="note">SUI coins pay your gas, so the tool leaves them alone. Tokens held only as an address balance have no coin objects to delete, so they’re skipped too.</p></details>
+  <details><summary>What is burning, and why is it hidden?</summary><p class="note">Burning sends coins or NFTs to a dead address. It returns no refund and can’t be undone, so it’s an advanced option that’s off by default. You must tick a confirmation box before you can sign. Items marked “Holds balance” or “Check first” may be valuable, so look carefully before burning.</p></details>
+  <details><summary>Is there a fee?</summary><p class="note">Scanning is always free.<!--FEE_FAQ--></p></details>
+  <details><summary>Do I pay gas?</summary><p class="note">Yes. Every Sui transaction pays a small network gas fee to Sui, not to us. It’s shown separately in the preview and isn’t included in the amount above.</p></details>
+  <!--REF_FAQ-->
+  <details><summary>Which wallets and networks work?</summary><p class="note">Any Sui wallet that supports the wallet standard, such as Slush or Suiet, on mainnet and testnet. Try testnet first if you’d like to practise.</p></details>
+  <details><summary>My wallet shows a warning about this site.</summary><p class="note">Wallets and security services can flag new or unfamiliar sites. Check that the address bar matches the official address you were given, and only approve if you’re sure. The preview lists exactly what will happen before you sign. If in doubt, don’t approve.</p></details>
+  <details><summary>Can I check the code?</summary><p class="note">Yes. The code is public at <a href="https://github.com/Vegasempire001/Sui-Incinerator" rel="noopener noreferrer">github.com/Vegasempire001/Sui-Incinerator</a>.</p></details>
+</section>
+
 <details id="admin"><summary>Campaign verifier (for organisers)</summary>
 <p class="note">Paste claimed transaction digests, one per line. Each one is checked on-chain: who sent it and how many campaign objects went to the burn address. Set CAMPAIGN in src/config.js first.</p>
 <textarea id="digests" aria-label="Transaction digests"></textarea>
 <div class="bar"><button id="verify">Verify claims</button></div>
 <pre id="vout"></pre>
 </details>
-<p class="note">Tidy merges duplicate coins of one type into a single coin and deletes empty ones. Burn sends the coins to a dead address: it clears your wallet but returns no refund, and it can’t be undone. Test on testnet first. If an NFT can’t be transferred, the preview fails: set it to Leave alone.</p>
 </main>
+<footer class="foot"><div class="wrap">Sui Incinerator · Non-custodial · <a href="https://github.com/Vegasempire001/Sui-Incinerator" rel="noopener noreferrer">View the code</a></div></footer>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

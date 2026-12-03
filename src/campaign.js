@@ -1,5 +1,5 @@
 import { CAMPAIGN, DEAD } from "./config.js";
-import { hitsTarget } from "./utils.js";
+import { hitsTarget, norm } from "./utils.js";
 
 const count = (groups, nfts) =>
   groups.filter(g => g.act === "burn" && hitsTarget(g.type)).reduce((a, g) => a + g.objs.length, 0)
@@ -11,18 +11,22 @@ export function claimLine(address, groups, nfts, digest) {
   return n ? `Your claim: ${address} burned ${n} campaign objects. Digest: ${digest}` : "";
 }
 
-// Checks each digest on-chain and totals campaign objects sent to the burn address, per sender.
+// Checks each digest on-chain and totals campaign objects the sender moved to the burn address, per sender.
 export async function verifyDigests(client, digests) {
   const rows = {}, lines = [];
   for (const d of new Set(digests)) {
     try {
-      const t = await client.getTransactionBlock({ digest: d, options: { showObjectChanges: true, showEffects: true } });
-      if (t.effects?.status?.status !== "success") { lines.push(`${d}: failed transaction`); continue; }
-      const hits = (t.objectChanges || []).filter(c =>
-        c.type === "transferred" && c.recipient?.AddressOwner === DEAD && hitsTarget(c.objectType));
+      const r = await client.core.getTransaction({ digest: d, include: { effects: true, objectTypes: true, transaction: true } });
+      const t = r.Transaction ?? r.FailedTransaction;
+      if (!t.status.success) { lines.push(`${d}: failed transaction`); continue; }
+      const sender = t.transaction.sender;
+      const hits = t.effects.changedObjects.filter(c =>
+        c.inputOwner?.AddressOwner && norm(c.inputOwner.AddressOwner) === norm(sender) &&
+        c.outputOwner?.AddressOwner && norm(c.outputOwner.AddressOwner) === norm(DEAD) &&
+        hitsTarget(t.objectTypes[c.objectId] || ""));
       if (!hits.length) { lines.push(`${d}: no campaign objects burned`); continue; }
-      rows[hits[0].sender] = (rows[hits[0].sender] || 0) + hits.length;
-      lines.push(`${d}: ${hits.length} objects from ${hits[0].sender.slice(0, 10)}…`);
+      rows[sender] = (rows[sender] || 0) + hits.length;
+      lines.push(`${d}: ${hits.length} objects from ${sender.slice(0, 10)}…`);
     } catch { lines.push(`${d}: not found on this network`); }
   }
   const csv = "address,objects,points\n" + Object.entries(rows)

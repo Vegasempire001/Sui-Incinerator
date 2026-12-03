@@ -1,32 +1,37 @@
-import { SuiClient, getFullnodeUrl } from "@mysten/sui/client";
-import { SUI_TYPE } from "./config.js";
+import { SuiGrpcClient } from "@mysten/sui/grpc";
+import { RPC } from "./config.js";
+import { isSuiCoin, isCoinObject } from "./utils.js";
 
-export const makeClient = network => new SuiClient({ url: getFullnodeUrl(network) });
+export const makeClient = network => new SuiGrpcClient({ network, baseUrl: RPC[network] });
 
-async function allPages(fetchPage) {
+async function allPages(fetchPage, pick) {
   const out = [];
   let cursor = null;
   do {
     const r = await fetchPage(cursor);
-    out.push(...r.data);
-    cursor = r.hasNextPage ? r.nextCursor : null;
+    out.push(...pick(r));
+    cursor = r.hasNextPage ? r.cursor : null;
   } while (cursor);
   return out;
 }
 
 export async function scanCoins(client, owner) {
+  const core = client.core;
+  const balances = await allPages(cursor => core.listBalances({ owner, cursor }), r => r.balances);
   const groups = [];
-  for (const b of await client.getAllBalances({ owner })) {
-    if (b.coinType === SUI_TYPE) continue;
-    const objs = await allPages(cursor => client.getCoins({ owner, coinType: b.coinType, cursor }));
-    const meta = await client.getCoinMetadata({ coinType: b.coinType }).catch(() => null);
+  for (const b of balances) {
+    if (isSuiCoin(b.coinType)) continue;
+    const coins = await allPages(cursor => core.listCoins({ owner, coinType: b.coinType, cursor }), r => r.objects);
+    if (!coins.length) continue; // held only as an address balance, so there is nothing to tidy
+    const objs = coins.map(c => ({ coinObjectId: c.objectId, balance: c.balance }));
+    const meta = (await core.getCoinMetadata({ coinType: b.coinType }).catch(() => null))?.coinMetadata;
     const zeros = objs.filter(o => o.balance === "0").length;
     const tidy = zeros > 0 || objs.length - zeros > 1;
     groups.push({
       type: b.coinType,
       sym: meta?.symbol || b.coinType.split("::").pop(),
-      total: (Number(b.totalBalance) / 10 ** (meta?.decimals ?? 0)).toLocaleString(undefined, { maximumFractionDigits: 4 }),
-      objs, zeros, tidy, act: tidy ? "tidy" : "none",
+      total: (Number(b.coinBalance) / 10 ** (meta?.decimals ?? 0)).toLocaleString(undefined, { maximumFractionDigits: 4 }),
+      objs, zeros, tidy, act: tidy ? "tidy" : "none", auto: true, net: null, claimed: null,
     });
   }
   return groups;
@@ -37,12 +42,13 @@ export async function scanNfts(client, owner) {
   const nfts = [];
   let cursor = null;
   do {
-    const r = await client.getOwnedObjects({ owner, cursor, options: { showType: true, showDisplay: true } });
-    for (const { data: d } of r.data) {
-      if (!d?.display?.data || d.type.startsWith("0x2::coin::Coin<")) continue;
-      nfts.push({ id: d.objectId, type: d.type, name: d.display.data.name || d.type.split("::").pop(), act: "none" });
+    const r = await client.core.listOwnedObjects({ owner, cursor, include: { display: true } });
+    for (const o of r.objects) {
+      const shown = o.display?.output;
+      if (!shown || isCoinObject(o.type)) continue;
+      nfts.push({ id: o.objectId, type: o.type, name: String(shown.name ?? o.type.split("::").pop()), act: "none" });
     }
-    cursor = r.hasNextPage && nfts.length < 300 ? r.nextCursor : null;
+    cursor = r.hasNextPage && nfts.length < 300 ? r.cursor : null;
   } while (cursor);
   return nfts;
 }
