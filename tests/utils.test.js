@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { validAddr, chunks, esc, sui, norm, isSuiCoin, isCoinObject, pool, toAddress, looksSecret } from "../src/utils.js";
+import { validAddr, chunks, esc, sui, norm, isSuiCoin, isCoinObject, pool, toAddress, looksSecret, referralLink } from "../src/utils.js";
 import { id } from "./helpers.js";
 
 test("validAddr accepts only full 32-byte hex addresses", () => {
@@ -54,4 +54,10 @@ test("looksSecret catches seed phrases and Sui private keys", () => {
   assert.ok(looksSecret("one two three four five six seven eight nine ten eleven twelve"));
   assert.ok(!looksSecret("0x" + "a".repeat(64)));
   assert.ok(!looksSecret("0x2"));
+});
+
+test("referralLink keeps only the ref, whatever else was in the address", () => {
+  const a = "0x" + "a".repeat(64);
+  assert.equal(referralLink("https://x.io/app/?ref=0x1&utm=2#top", a), `https://x.io/app/?ref=${a}`);
+  assert.equal(referralLink("http://localhost:3000/", a), `http://localhost:3000/?ref=${a}`);
 });

@@ -21,17 +21,22 @@ Library versions are pinned in the import map in `index.html`.
     src/wallet.js     wallet discovery, connect, sign
     src/scan.js       read coins and NFTs from the chain
     src/tx.js         build, preview and fee logic
-    src/campaign.js   claim line and on-chain verifier
+    src/campaign.js   campaign claim line
     src/ui.js         rendering
     src/main.js       wiring
     tests/            unit tests (node:test)
     scripts/          testnet smoke check and build
 
+## Preview locally
+    npm run preview
+
+Builds the site and serves it at http://localhost:3000 in one step. Extracting new files does not change the page by itself: the page comes from the `dist` folder, which only updates when you build, so use this command each time.
+
 ## Test
     npm install
     npm test
 
-The unit tests cover transaction building (tidy, burn, chunking, fees, referrals), scanning (pagination, filtering) and the campaign verifier, using mocked chain responses. They need no network.
+The unit tests cover transaction building (tidy, burn, chunking, fees, referrals), scanning (pagination, filtering) and the campaign claim line, using mocked chain responses. They need no network.
 
 To check against a real network without signing anything:
 

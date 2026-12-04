@@ -1,11 +1,10 @@
 import { makeClient, scanCoins, scanNfts } from "./scan.js";
 import { listWallets, onWalletsChange, connect, disconnect, signAndExecute } from "./wallet.js";
 import { buildTx, preview, feeFor, estimateGroup, actualNet } from "./tx.js";
-import { claimLine, verifyDigests } from "./campaign.js";
+import { claimLine } from "./campaign.js";
 import { describePlan } from "./classify.js";
 import { loadStats, addStats, statsLine } from "./stats.js";
-import { pool, norm, toAddress, looksSecret } from "./utils.js";
-import { CAMPAIGN } from "./config.js";
+import { pool, norm, toAddress, looksSecret, referralLink } from "./utils.js";
 import { $, say, render, renderBanner, showPicker, hidePicker, setConnected, setDisconnected, clearResults, showPlan } from "./ui.js";
 
 const ref = toAddress(new URLSearchParams(location.search).get("ref") || "") || "";
@@ -130,7 +129,9 @@ const pick = wallet => guard(async () => {
     if (hadScan) say("Your connected wallet differs from the address you scanned, so your wallet was scanned instead.");
   } else {
     syncRun();
+    say(state.plan ? "Wallet connected. Review the amount above, then click Clean up." : "Wallet connected. There is nothing selected to clean up.", "ok");
   }
+  if ($("#refaddr") && !$("#refaddr").value) $("#refaddr").value = account.address;
 })();
 
 function openPicker() {
@@ -164,13 +165,26 @@ $("#run").onclick = guard(async () => {
   say("Done. Transaction " + res.digest + (net !== null ? ` Net ${net.toFixed(5)} SUI.` : ""), "ok");
 });
 
-$("#verify").onclick = guard(async () => {
-  if (!CAMPAIGN.targets.length) return say("Set CAMPAIGN.targets in src/config.js first.", "err");
-  const digests = $("#digests").value.split("\n").map(x => x.trim()).filter(Boolean);
-  $("#vout").textContent = await verifyDigests(makeClient(network()), digests);
-});
 
 renderBanner();
 
 // Respect reduced-motion settings: freeze the hero animation on a still frame.
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelector(".hero-art svg")?.pauseAnimations();
+
+// Referral link maker. The section only exists when a fee wallet is set.
+if ($("#refaddr")) {
+  const note = text => { $("#refnote").textContent = text; };
+  $("#refmake").onclick = () => {
+    const raw = $("#refaddr").value;
+    if (looksSecret(raw)) { $("#refaddr").value = ""; return note("That looks like a seed phrase or private key. Never paste those anywhere. Paste only your public address."); }
+    const a = toAddress(raw);
+    if (!a) return note("That isn’t a valid Sui address. It starts with 0x followed by up to 64 letters and numbers.");
+    $("#reflink").value = referralLink(location.href, a);
+    $("#refout").hidden = false;
+    note("Share this link. You earn when someone claims through it.");
+  };
+  $("#refcopy").onclick = async () => {
+    try { await navigator.clipboard.writeText($("#reflink").value); note("Link copied."); }
+    catch { $("#reflink").select(); note("Press Ctrl + C to copy the selected link."); }
+  };
+}

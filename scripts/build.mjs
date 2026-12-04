@@ -17,7 +17,7 @@ if (mapVersion !== testedVersion) fail(`import map uses @mysten/sui ${mapVersion
 
 // 2. Config checks.
 // The platform fee wallet comes from the FEE_ADDRESS build setting, or else from src/config.js.
-const feeAddress = process.env.FEE_ADDRESS || FEE.address;
+const feeAddress = (process.env.FEE_ADDRESS || FEE.address).trim();
 if (feeAddress && !validAddr(feeAddress)) fail("The fee wallet (FEE_ADDRESS or FEE.address) is not a valid Sui address.");
 const feeOn = !!feeAddress && FEE.platformBps > 0;
 if (FEE.platformBps > 5000 || FEE.platformWithRefBps + FEE.referrerBps > 5000) fail("fee settings take more than 50% of the refund. Check FEE in src/config.js.");
@@ -28,8 +28,24 @@ else console.log("Fee off: no fee will be charged.");
 html = html.replace("<!--FEE_FAQ-->", feeOn
   ? ` We take a little fee from the total amount claimed. The exact amount is shown in SUI in the preview before you sign, and nothing is taken unless you come out ahead. If you arrived through a referral link, the person who referred you earns ${pct(FEE.referrerBps)} of the amount you claim.`
   : " No service fee is charged.");
+html = html.replace("<!--BUILD_STAMP-->", ` · Built ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC`);
 html = html.replace("<!--REF_FAQ-->", feeOn
-  ? `<details><summary>How do referrals work?</summary><p class="note">Add <code>?ref=</code> and your Sui address to the end of this site’s link. When someone claims through it, you earn ${pct(FEE.referrerBps)} of the amount they claim, sent straight to your wallet in the same transaction.</p></details>`
+  ? `<details><summary>How do referrals work?</summary><p class="note">Use the “Earn by referring” box on this page: paste your Sui address and copy your personal link. When someone claims through it, you earn ${pct(FEE.referrerBps)} of the amount they claim, paid to your wallet in the same transaction. Using your own link on your own wallet doesn’t count.</p></details>`
+  : "");
+html = html.replace("<!--REF_SECTION-->", feeOn
+  ? `<section id="refer" class="refer" aria-labelledby="referh">
+  <h2 id="referh">Earn by referring</h2>
+  <p class="note">Share your personal link. When someone claims through it, you earn ${pct(FEE.referrerBps)} of the amount they claim, paid straight to your wallet in the same transaction.</p>
+  <div class="bar">
+    <input id="refaddr" type="text" autocomplete="off" spellcheck="false" placeholder="Your Sui address (0x…)" aria-label="Your Sui address for referral payouts">
+    <button id="refmake">Create my link</button>
+  </div>
+  <div class="bar" id="refout" hidden>
+    <input id="reflink" type="text" readonly aria-label="Your referral link">
+    <button id="refcopy">Copy link</button>
+  </div>
+  <p class="note" id="refnote" role="status"></p>
+</section>`
   : "");
 if (CAMPAIGN.targets.length && !CAMPAIGN.name) console.warn("Warning: campaign has targets but no name.");
 
@@ -47,7 +63,7 @@ html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta htt
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist");
 cpSync("src", "dist/src", { recursive: true });
-if (process.env.FEE_ADDRESS) { // bake the fee wallet from the build setting into the built copy only
+if (process.env.FEE_ADDRESS?.trim()) { // bake the fee wallet from the build setting into the built copy only
   const p = "dist/src/config.js", c = readFileSync(p, "utf8");
   if (!/address: "[^"]*"/.test(c)) fail("could not find the fee address in src/config.js.");
   writeFileSync(p, c.replace(/address: "[^"]*"/, `address: "${feeAddress}"`));

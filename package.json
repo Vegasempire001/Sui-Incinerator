@@ -6,7 +6,8 @@
     "start": "npx serve .",
     "test": "node --test",
     "smoke": "node scripts/testnet-smoke.mjs",
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs",
+    "preview": "node scripts/build.mjs && npx serve dist"
   },
   "devDependencies": {
     "@mysten/sui": "2.39.1"

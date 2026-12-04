@@ -84,12 +84,15 @@ export function hidePicker() {
 export function setConnected(account, wallet) {
   const a = account.address;
   $("#acct").textContent = `${wallet.name}: ${a.slice(0, 6)}…${a.slice(-4)}`;
+  $("#hacct").textContent = `${wallet.name} · ${a.slice(0, 6)}…${a.slice(-4)}`;
+  $("#hacct").hidden = false;
   $("#acct").hidden = $("#disconnect").hidden = false;
   $$(".js-connect").forEach(b => { b.hidden = true; });
   $("#net").disabled = true; // the network is fixed for a connection
 }
 
 export function setDisconnected() {
+  $("#hacct").hidden = true;
   $("#acct").hidden = $("#disconnect").hidden = true;
   $$(".js-connect").forEach(b => { b.hidden = false; });
   $("#net").disabled = false;

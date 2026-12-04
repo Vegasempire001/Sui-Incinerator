@@ -24,3 +24,12 @@ export const norm = s => String(s).toLowerCase().replace(/0x0+(?=[0-9a-f])/g, "0
 export const isSuiCoin = t => norm(t) === "0x2::sui::sui";
 export const isCoinObject = t => norm(t).startsWith("0x2::coin::coin<");
 export const hitsTarget = t => CAMPAIGN.targets.some(x => norm(t).includes(norm(x)));
+
+// The site's link with only ?ref=<address> on it, for sharing.
+export function referralLink(href, address) {
+  const u = new URL(href);
+  u.search = "";
+  u.hash = "";
+  u.searchParams.set("ref", address);
+  return u.toString();
+}

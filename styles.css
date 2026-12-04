@@ -78,7 +78,6 @@ details{border-bottom:1px solid var(--bd);padding:12px 2px}
 summary{cursor:pointer;font-weight:600}
 details .note{margin:8px 0 0}
 .how details{margin-top:18px;border-top:1px solid var(--bd)}
-#admin{margin-top:44px}
 textarea{width:100%;min-height:90px;font:.85rem ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--bd);background:var(--card);color:var(--fg)}
 pre{white-space:pre-wrap;font-size:.85rem}
 code{font-family:ui-monospace,Menlo,monospace;font-size:.88em}
@@ -94,3 +93,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.88em}
   .scanrow,.cta{justify-content:flex-start;margin-left:0}
   .hero-art{max-width:none}
 }
+.main input[type=text]{flex:1;min-width:240px;padding:9px 14px;border:1px solid var(--bd);border-radius:2px;background:var(--card);color:var(--fg);font:inherit}
+.pill.on{display:inline-flex;align-items:center;cursor:default;font-size:.84rem}
+.pill.on::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px}
+.refer{border-top:1px solid var(--bd);margin-top:8px}

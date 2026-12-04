@@ -22,6 +22,7 @@
     <a class="brand" href="#top">Sui Incinerator</a>
     <nav aria-label="Main"><a href="#scan-area">Scan</a><a href="#how">How it works</a><a href="#faqh">FAQ</a></nav>
     <button class="pill js-connect">Connect wallet</button>
+    <span class="pill on" id="hacct" hidden></span>
   </div>
 </header>
 
@@ -174,6 +175,8 @@
   <details class="safe"><summary>Is this safe?</summary><p class="note">Scanning only reads public blockchain data. If you claim, your wallet shows what the transaction does and asks you to approve it, and nothing can happen without your signature. We never see your keys. Always check you’re on the address you were given, and never share your seed phrase with anyone.</p></details>
 </section>
 
+<!--REF_SECTION-->
+
 <section class="faq" aria-labelledby="faqh">
   <h2 id="faqh">Frequently asked questions</h2>
   <details><summary>What does this tool do?</summary><p class="note">It finds empty coin objects (zero balance) and duplicate coin objects of the same type in a Sui wallet. Deleting the empty ones and merging the duplicates frees the storage deposit Sui charged when those objects were created, and most of it comes back to you.</p></details>
@@ -187,18 +190,13 @@
   <details><summary>Do I pay gas?</summary><p class="note">Yes. Every Sui transaction pays a small network gas fee to Sui, not to us. It’s shown separately in the preview and isn’t included in the amount above.</p></details>
   <!--REF_FAQ-->
   <details><summary>Which wallets and networks work?</summary><p class="note">Any Sui wallet that supports the wallet standard, such as Slush or Suiet, on mainnet and testnet. Try testnet first if you’d like to practise.</p></details>
+  <details><summary>How do I disconnect my wallet?</summary><p class="note">Click <strong>Disconnect</strong> next to your address. Your scan results stay on screen, but you can’t claim until you connect again. To also remove this site’s permission, use the connected-sites settings in your wallet.</p></details>
   <details><summary>My wallet shows a warning about this site.</summary><p class="note">Wallets and security services can flag new or unfamiliar sites. Check that the address bar matches the official address you were given, and only approve if you’re sure. The preview lists exactly what will happen before you sign. If in doubt, don’t approve.</p></details>
   <details><summary>Can I check the code?</summary><p class="note">Yes. The code is public at <a href="https://github.com/Vegasempire001/Sui-Incinerator" rel="noopener noreferrer">github.com/Vegasempire001/Sui-Incinerator</a>.</p></details>
 </section>
 
-<details id="admin"><summary>Campaign verifier (for organisers)</summary>
-<p class="note">Paste claimed transaction digests, one per line. Each one is checked on-chain: who sent it and how many campaign objects went to the burn address. Set CAMPAIGN in src/config.js first.</p>
-<textarea id="digests" aria-label="Transaction digests"></textarea>
-<div class="bar"><button id="verify">Verify claims</button></div>
-<pre id="vout"></pre>
-</details>
 </main>
-<footer class="foot"><div class="wrap">Sui Incinerator · Non-custodial · <a href="https://github.com/Vegasempire001/Sui-Incinerator" rel="noopener noreferrer">View the code</a></div></footer>
+<footer class="foot"><div class="wrap">Sui Incinerator · Non-custodial · <a href="https://github.com/Vegasempire001/Sui-Incinerator" rel="noopener noreferrer">View the code</a><!--BUILD_STAMP--></div></footer>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>
