@@ -44,3 +44,12 @@ To test the fee and a real tidy you need a wallet holding duplicate and empty co
     npm run lab
 
 Then open http://localhost:3000/lab/lab.html, connect a testnet account, create the test coin, and mint some (default: 5 with a balance, 2 empty). Open the main page, scan that account's address, and try the cleanup. The lab is never included in the live site (`npm run build` leaves it out), and its Move source is in `lab/testcoin`.
+
+## Cloudflare Pages with your own domain (ashback.app)
+1. Buy the domain in Cloudflare (Domain Registration), turn on auto-renew and DNSSEC.
+2. Workers & Pages, Create, **Pages** tab, Connect to Git, choose this repository, branch `main`, framework **None**.
+3. Build command `npm ci && npm test && npm run build` (a failing test blocks the deploy). Build output directory `dist`.
+4. Environment variables: `NODE_VERSION` = `20`, `FEE_ADDRESS` = your fee wallet, and `DEFAULT_NETWORK` = `mainnet` when you are ready.
+5. After the first deploy, open the project, Custom domains, set up your domain, and wait for it to show Active. Turn on Always Use HTTPS under SSL/TLS.
+6. Check the response headers include `content-security-policy` and `x-frame-options: DENY`.
+Variables are read at build time, so after changing one, redeploy.

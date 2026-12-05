@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sui Incinerator | Reclaim hidden SUI from empty coin objects</title>
+<title>Ashback | Reclaim hidden SUI from empty coin objects</title>
 <meta name="description" content="Scan any Sui wallet for free to see how much SUI is locked in empty and duplicate coin objects. Connect only if you decide to claim it.">
 <link rel="stylesheet" href="styles.css">
 <!-- Library versions live here, and only here. -->
@@ -19,12 +19,14 @@
 <div class="announce">Scan any Sui wallet for free. Connect only if you decide to claim.</div>
 <header class="top">
   <div class="wrap top-in">
-    <a class="brand" href="#top">Sui Incinerator</a>
+    <a class="brand" href="#top">Ashback</a>
     <nav aria-label="Main"><a href="#scan-area">Scan</a><a href="#how">How it works</a><a href="#faqh">FAQ</a></nav>
     <button class="pill js-connect">Connect wallet</button>
     <span class="pill on" id="hacct" hidden></span>
   </div>
 </header>
+
+<div class="list" id="picker" role="dialog" aria-label="Choose a wallet" hidden></div>
 
 <section class="hero" id="scan-area" aria-label="Scan a wallet">
   <div class="wrap hero-in">
@@ -37,6 +39,31 @@
       <button id="scan" class="ghost">Scan wallet <span aria-hidden="true">→</span></button>
     </div>
     <p class="hero-note">Public addresses only. We’ll never ask for a seed phrase or private key.</p>
+    <div id="msg" role="status"></div>
+    <p class="note" id="stats"></p>
+    <p class="note" id="camp" hidden></p>
+    <section id="out" hidden aria-label="Result">
+      <div class="net"><span id="amt">0</span><small>SUI you’d receive</small></div>
+      <p class="note" id="detail"></p>
+      <p class="note" id="feeline"></p>
+      <ul class="plan" id="plan" aria-label="What will happen" hidden></ul>
+      <label class="note" id="confirmrow" hidden><input type="checkbox" id="confirm"> I understand burning can’t be undone.</label>
+      <p class="note" id="claim"></p>
+      <div class="bar">
+        <button class="go js-connect">Connect wallet to claim</button>
+        <span id="acct" class="acct" hidden></span>
+        <button id="run" class="go" disabled>Clean up</button>
+        <button id="disconnect" hidden>Disconnect</button>
+      </div>
+    </section>
+    <section id="rows" hidden aria-label="Coins found">
+      <h2>What was found</h2>
+      <div class="list" id="list"></div>
+      <label class="note"><input type="checkbox" id="showburn"> Show burning options (advanced)</label>
+      <h2 id="nfth" hidden>NFTs and collectibles</h2>
+      <div class="list" id="nfts" hidden></div>
+    </section>
+
     <div class="cta">
       <button class="ghost js-connect">Connect wallet <span aria-hidden="true">→</span></button>
       <a class="ghost" href="#how">How it works <span aria-hidden="true">→</span></a>
@@ -137,33 +164,8 @@
 <div class="strip"><div class="wrap strip-in"><span>Non-custodial</span><span>Free to scan</span><span>Open source</span><span>You sign every transaction</span></div></div>
 
 <main class="wrap main">
-<div class="list" id="picker" role="dialog" aria-label="Choose a wallet" hidden></div>
-<div id="msg" role="status"></div>
-<p class="note" id="stats"></p>
-<p class="note" id="camp" hidden></p>
 
-<section id="out" hidden aria-label="Result">
-  <div class="net"><span id="amt">0</span><small>SUI you’d receive</small></div>
-  <p class="note" id="detail"></p>
-  <p class="note" id="feeline"></p>
-  <ul class="plan" id="plan" aria-label="What will happen" hidden></ul>
-  <label class="note" id="confirmrow" hidden><input type="checkbox" id="confirm"> I understand burning can’t be undone.</label>
-  <p class="note" id="claim"></p>
-  <div class="bar">
-    <button class="go js-connect">Connect wallet to claim</button>
-    <span id="acct" class="acct" hidden></span>
-    <button id="run" class="go" disabled>Clean up</button>
-    <button id="disconnect" hidden>Disconnect</button>
-  </div>
-</section>
 
-<section id="rows" hidden aria-label="Coins found">
-  <h2>What was found</h2>
-  <div class="list" id="list"></div>
-  <label class="note"><input type="checkbox" id="showburn"> Show burning options (advanced)</label>
-  <h2 id="nfth" hidden>NFTs and collectibles</h2>
-  <div class="list" id="nfts" hidden></div>
-</section>
 
 <section id="how" class="how" aria-labelledby="howh">
   <h2 id="howh">How it works</h2>
@@ -196,7 +198,7 @@
 </section>
 
 </main>
-<footer class="foot"><div class="wrap">Sui Incinerator · Non-custodial · <a href="https://github.com/Vegasempire001/Sui-Incinerator" rel="noopener noreferrer">View the code</a><!--BUILD_STAMP--></div></footer>
+<footer class="foot"><div class="wrap">Ashback · Non-custodial · <a href="https://github.com/Vegasempire001/Sui-Incinerator" rel="noopener noreferrer">View the code</a><!--BUILD_STAMP--></div></footer>
 <script type="module" src="src/main.js"></script>
 </body>
 </html>

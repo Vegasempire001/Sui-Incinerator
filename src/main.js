@@ -26,8 +26,9 @@ async function refreshPreview() {
   const mine = ++seq;
   Object.assign(state, { plan: null, fee: 0, split: null });
   clearResults();
+  $("#amt").textContent = "…";
   const tx = buildTx({ ...state, sender: state.owner });
-  if (!tx.getData().commands.length) { $("#detail").textContent = "Nothing is selected to clean up."; return; }
+  if (!tx.getData().commands.length) { $("#amt").textContent = "0"; $("#detail").textContent = "Nothing is selected to clean up."; return; }
   try {
     const { net, claimed, detail } = await preview(state.client, tx, state.owner);
     if (mine !== seq) return;
@@ -40,7 +41,7 @@ async function refreshPreview() {
     $("#confirm").checked = false;
     syncRun();
   } catch (e) {
-    if (mine === seq) { $("#detail").textContent = ""; say(e.message || String(e), "err"); }
+    if (mine === seq) { $("#amt").textContent = "0"; $("#detail").textContent = ""; say(e.message || String(e), "err"); }
   }
 }
 
@@ -54,9 +55,20 @@ async function scanAddress(owner) {
   state.nfts = await scanNfts(state.client, owner);
   render(state, onChange);
   $("#out").hidden = false;
+  $("#amt").textContent = "…";
+  $("#detail").textContent = "Working out what you’d receive…";
   showStats();
   await estimate(owner);
   await refreshPreview();
+  revealResults();
+}
+
+// Brings the result into view if it is off-screen, so a scan never looks like it did nothing.
+function revealResults() {
+  const top = $("#out").getBoundingClientRect().top;
+  if (top > window.innerHeight * 0.6 || top < 70) {
+    $("#out").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  }
 }
 
 // Simulates each tidy-able row alone, so the page shows which ones return more than they cost.
@@ -84,7 +96,10 @@ $("#scan").onclick = guard(async () => {
   }
   const owner = toAddress(raw);
   if (!owner) return say("That isn’t a valid Sui address. It starts with 0x followed by up to 64 letters and numbers.", "err");
-  await scanAddress(owner);
+  const btn = $("#scan"), label = btn.innerHTML;
+  btn.disabled = true;
+  btn.textContent = "Scanning…";
+  try { await scanAddress(owner); } finally { btn.innerHTML = label; btn.disabled = false; }
 });
 $("#addr").onkeydown = e => { if (e.key === "Enter") $("#scan").click(); };
 

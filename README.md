@@ -1,4 +1,4 @@
-# Sui Incinerator
+# Ashback (formerly Sui Incinerator)
 
 A wallet cleanup tool for Sui. It merges duplicate coin objects and deletes empty ones to recover storage deposits, and can burn coins and NFTs to a dead address. Optional service fee (20% to the platform, or 10% plus 20% to a referrer), referral links and burn-to-earn campaigns.
 
