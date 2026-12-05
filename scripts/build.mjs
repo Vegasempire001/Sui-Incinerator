@@ -70,6 +70,13 @@ if (process.env.FEE_ADDRESS?.trim()) { // bake the fee wallet from the build set
 }
 cpSync("styles.css", "dist/styles.css");
 writeFileSync("dist/index.html", html);
+if (process.argv.includes("--lab")) { // local testing only: the test coin lab is never part of the live site
+  cpSync("lab", "dist/lab", { recursive: true });
+  const lab = readFileSync("lab/lab.html", "utf8").replace("<!--IMPORTMAP-->", m[0])
+    .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">`);
+  writeFileSync("dist/lab/lab.html", lab);
+  console.log("Test coin lab included at /lab/lab.html (testnet only).");
+}
 // Netlify and Cloudflare Pages read this file. frame-ancestors only works as a header, not in a meta tag.
 writeFileSync("dist/_headers", `/*
   Content-Security-Policy: ${csp}; frame-ancestors 'none'

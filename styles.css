@@ -97,3 +97,5 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:.88em}
 .pill.on{display:inline-flex;align-items:center;cursor:default;font-size:.84rem}
 .pill.on::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:8px}
 .refer{border-top:1px solid var(--bd);margin-top:8px}
+.main input[type=number]{width:84px;padding:9px;border:1px solid var(--bd);border-radius:2px;background:var(--card);color:var(--fg);font:inherit}
+.bar label{display:flex;gap:8px;align-items:center;font-size:.92rem}

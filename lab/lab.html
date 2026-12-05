@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test coin lab (testnet only)</title>
+<link rel="stylesheet" href="../styles.css">
+<!--IMPORTMAP-->
+</head>
+<body>
+<main class="wrap main">
+  <h1>Test coin lab</h1>
+  <p class="note"><strong>Testnet only.</strong> This makes a worthless test coin in your wallet so you can try the Sui Incinerator, including its fee. Keep your wallet set to <strong>Testnet</strong> and use a test account.</p>
+
+  <h2>1. Connect</h2>
+  <div class="bar"><button id="connect" class="go">Connect wallet</button><span id="who" class="acct" hidden></span></div>
+  <div class="list" id="picker" hidden></div>
+
+  <h2>2. Create the test coin</h2>
+  <p class="note">Publishes a tiny coin contract on testnet. Your wallet will show a “publish package” request, which is expected here. It costs a little testnet SUI for gas.</p>
+  <div class="bar"><button id="create" disabled>Create test coin</button></div>
+
+  <h2>3. Mint test coins</h2>
+  <p class="note">Creates separate coin objects: some with a balance (duplicates to merge) and some empty (to delete). That’s exactly what the Incinerator tidies. You can mint again later for more.</p>
+  <div class="bar">
+    <label>With balance <input id="nlive" type="number" min="0" max="40" value="5"></label>
+    <label>Empty <input id="nzero" type="number" min="0" max="20" value="2"></label>
+    <button id="mint" disabled>Mint test coins</button>
+  </div>
+
+  <div id="msg" role="status"></div>
+  <p class="note" id="coininfo"></p>
+  <p class="note">Then open <a href="../index.html">the main page</a>, scan your own address, and try the cleanup.</p>
+</main>
+<script type="module" src="lab.js"></script>
+</body>
+</html>

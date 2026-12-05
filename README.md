@@ -66,3 +66,10 @@ The wallet that receives the platform's share is set at build time, so you don't
 - **Or** put the address in `FEE.address` in `src/config.js`.
 
 Leave it empty and no fee is charged, and the FAQ says so. The address is public, so it is a variable and not a secret. The build refuses an invalid address. Rates are in `FEE` in `src/config.js`: the platform share with and without a referrer, and the referrer share, all as a percentage of the amount claimed (before network gas). The FAQ names the referral share and says a little fee is taken, without stating the platform's own rate.
+
+## Test coin lab (testnet, local only)
+To test the fee and a real tidy you need a wallet holding duplicate and empty coins of a token other than SUI. The lab makes a worthless one:
+
+    npm run lab
+
+Then open http://localhost:3000/lab/lab.html, connect a testnet account, create the test coin, and mint some (default: 5 with a balance, 2 empty). Open the main page, scan that account's address, and try the cleanup. The lab is never included in the live site (`npm run build` leaves it out), and its Move source is in `lab/testcoin`.

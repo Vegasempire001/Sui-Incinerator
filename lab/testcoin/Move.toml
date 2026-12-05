@@ -1,0 +1,3 @@
+[package]
+name = "testcoin"
+edition = "2024"

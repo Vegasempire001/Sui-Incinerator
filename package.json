@@ -7,7 +7,8 @@
     "test": "node --test",
     "smoke": "node scripts/testnet-smoke.mjs",
     "build": "node scripts/build.mjs",
-    "preview": "node scripts/build.mjs && npx serve dist"
+    "preview": "node scripts/build.mjs && npx serve dist",
+    "lab": "node scripts/build.mjs --lab && npx serve dist"
   },
   "devDependencies": {
     "@mysten/sui": "2.39.1"
