@@ -1,0 +1,7 @@
+{
+  // Tells Cloudflare exactly which folder to publish: the built site in dist/.
+  // The name must match the Worker's name in the Cloudflare dashboard.
+  "name": "sui-incinerator",
+  "compatibility_date": "2026-12-07",
+  "assets": { "directory": "./dist" }
+}

@@ -53,3 +53,5 @@ Then open http://localhost:3000/lab/lab.html, connect a testnet account, create 
 5. After the first deploy, open the project, Custom domains, set up your domain, and wait for it to show Active. Turn on Always Use HTTPS under SSL/TLS.
 6. Check the response headers include `content-security-policy` and `x-frame-options: DENY`.
 Variables are read at build time, so after changing one, redeploy.
+
+Cloudflare reads `wrangler.jsonc` to know it should publish the `dist` folder (the built site). Keep its `name` the same as the Worker's name in the dashboard. With that file present, Cloudflare no longer guesses the folder.
