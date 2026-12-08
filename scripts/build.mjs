@@ -69,6 +69,7 @@ if (process.env.FEE_ADDRESS?.trim()) { // bake the fee wallet from the build set
   writeFileSync(p, c.replace(/address: "[^"]*"/, `address: "${feeAddress}"`));
 }
 cpSync("styles.css", "dist/styles.css");
+cpSync("icons", "dist", { recursive: true }); // favicon and home-screen icons, at the site root
 writeFileSync("dist/index.html", html);
 if (process.argv.includes("--lab")) { // local testing only: the test coin lab is never part of the live site
   cpSync("lab", "dist/lab", { recursive: true });
