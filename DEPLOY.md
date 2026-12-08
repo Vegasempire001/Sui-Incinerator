@@ -55,3 +55,6 @@ Then open http://localhost:3000/lab/lab.html, connect a testnet account, create 
 Variables are read at build time, so after changing one, redeploy.
 
 Cloudflare reads `wrangler.jsonc` to know it should publish the `dist` folder (the built site). Keep its `name` the same as the Worker's name in the dashboard. With that file present, Cloudflare no longer guesses the folder.
+
+## Which service does what
+Cloudflare builds and publishes the live site (ashback.app) on every push to `main`. The GitHub workflow in `.github/workflows/test.yml` only runs the tests and a build as a safety check, and no longer publishes to GitHub Pages.
