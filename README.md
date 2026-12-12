@@ -11,10 +11,10 @@ To deploy, upload the folder to any static host (Netlify, Vercel, GitHub Pages, 
 
 ## Configure
 Edit `src/config.js`: the `FEE` object (platform address and the platform and referrer shares) and the `CAMPAIGN` object (name, target type strings, points per object).
-Library versions are pinned in the import map in `index.html`.
+Library versions are pinned exactly in `package.json` and `package-lock.json`, and bundled into one `app.js` file at build time.
 
 ## Layout
-    index.html        page and import map
+    index.html        the page
     styles.css        theme (light and dark)
     src/config.js     settings you edit
     src/utils.js      small helpers
@@ -42,7 +42,7 @@ To check against a real network without signing anything:
 
     ADDRESS=0xYourAddress npm run smoke
 
-Set `NETWORK=mainnet` to switch from testnet. The `@mysten/sui` version in `package.json` should match the one in the import map in `index.html`.
+Set `NETWORK=mainnet` to switch from testnet. 
 
 ## Deploy
     npm run build

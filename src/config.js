@@ -1,6 +1,6 @@
 // Everything you are meant to edit lives in this file.
 export const FEE = {
-  address: "",              // platform wallet that receives fees. Leave empty for no fee, or set FEE_ADDRESS when you build.
+  address: "0x639fa1081a51b1fde2c935f82f8d8dcee4cc405de0c299b03c498a447ab0a21f",              // platform wallet that receives fees. Leave empty for no fee, or set FEE_ADDRESS when you build.
   platformBps: 2000,        // platform share of the refund with no referrer (2000 = 20%); the user keeps the rest
   platformWithRefBps: 1000, // platform share when a referrer is present (10%)
   referrerBps: 2000,        // referrer share, paid in the same transaction (?ref=0x...) (20%)

@@ -1,19 +1,12 @@
 // Builds a deployable copy of the site in dist/ and locks it down with a Content-Security-Policy.
 //   npm run build          (DEFAULT_NETWORK=mainnet npm run build  to preselect mainnet)
-import { createHash } from "node:crypto";
+import { build } from "esbuild";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { FEE, CAMPAIGN, RPC } from "../src/config.js";
 import { validAddr } from "../src/utils.js";
 
 const fail = msg => { console.error("Build stopped: " + msg); process.exit(1); };
 let html = readFileSync("index.html", "utf8");
-
-// 1. The import map is the only inline script, and its library version must match the tested one.
-const m = html.match(/<script type="importmap">([\s\S]*?)<\/script>/);
-if (!m) fail("index.html has no import map.");
-const mapVersion = JSON.parse(m[1]).imports["@mysten/sui/grpc"].match(/@mysten\/sui@([\d.]+)/)?.[1];
-const testedVersion = JSON.parse(readFileSync("package.json", "utf8")).devDependencies["@mysten/sui"];
-if (mapVersion !== testedVersion) fail(`import map uses @mysten/sui ${mapVersion} but tests ran against ${testedVersion}.`);
 
 // 2. Config checks.
 // The platform fee wallet comes from the FEE_ADDRESS build setting, or else from src/config.js.
@@ -54,30 +47,36 @@ const net = process.env.DEFAULT_NETWORK || "testnet";
 if (!["testnet", "mainnet"].includes(net)) fail("DEFAULT_NETWORK must be testnet or mainnet.");
 if (net === "mainnet") html = html.replace("<option>mainnet</option>", "<option selected>mainnet</option>");
 
-// 4. Content-Security-Policy: only this site, esm.sh for libraries, and Sui RPC nodes.
-const hash = createHash("sha256").update(m[1]).digest("base64");
+// 4. Content-Security-Policy: scripts only from this site (the libraries are bundled in at build time), connections only to the Sui nodes.
 const rpc = [...new Set(Object.values(RPC).map(u => new URL(u).origin))].join(" ");
-const csp = `default-src 'none'; script-src 'self' https://esm.sh 'sha256-${hash}'; style-src 'self'; img-src 'self' data:; connect-src ${rpc}; base-uri 'none'; form-action 'none'`;
+const csp = `default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src ${rpc}; base-uri 'none'; form-action 'none'`;
 html = html.replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">`);
 
 rmSync("dist", { recursive: true, force: true });
+rmSync(".build", { recursive: true, force: true });
 mkdirSync("dist");
-cpSync("src", "dist/src", { recursive: true });
-if (process.env.FEE_ADDRESS?.trim()) { // bake the fee wallet from the build setting into the built copy only
-  const p = "dist/src/config.js", c = readFileSync(p, "utf8");
+// Bundle the app and its libraries into one file, so a visit loads one script instead of dozens from a third-party host.
+cpSync("src", ".build/src", { recursive: true });
+cpSync("lab", ".build/lab", { recursive: true });
+if (process.env.FEE_ADDRESS?.trim()) { // bake the fee wallet from the build setting into the bundle only
+  const p = ".build/src/config.js", c = readFileSync(p, "utf8");
   if (!/address: "[^"]*"/.test(c)) fail("could not find the fee address in src/config.js.");
   writeFileSync(p, c.replace(/address: "[^"]*"/, `address: "${feeAddress}"`));
 }
+const bundle = (entry, outfile) => build({ entryPoints: [entry], outfile, bundle: true, minify: true, format: "esm", target: "es2022", platform: "browser", legalComments: "none", logLevel: "warning" });
+await bundle(".build/src/main.js", "dist/app.js");
+html = html.replace('src="src/main.js"', 'src="app.js"');
 cpSync("styles.css", "dist/styles.css");
 cpSync("icons", "dist", { recursive: true }); // favicon and home-screen icons, at the site root
 writeFileSync("dist/index.html", html);
 if (process.argv.includes("--lab")) { // local testing only: the test coin lab is never part of the live site
-  cpSync("lab", "dist/lab", { recursive: true });
-  const lab = readFileSync("lab/lab.html", "utf8").replace("<!--IMPORTMAP-->", m[0])
-    .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">`);
-  writeFileSync("dist/lab/lab.html", lab);
+  mkdirSync("dist/lab");
+  await bundle(".build/lab/lab.js", "dist/lab/lab.js");
+  writeFileSync("dist/lab/lab.html", readFileSync("lab/lab.html", "utf8")
+    .replace('<meta charset="utf-8">', `<meta charset="utf-8">\n<meta http-equiv="Content-Security-Policy" content="${csp}">`));
   console.log("Test coin lab included at /lab/lab.html (testnet only).");
 }
+rmSync(".build", { recursive: true, force: true });
 // Netlify and Cloudflare Pages read this file. frame-ancestors only works as a header, not in a meta tag.
 writeFileSync("dist/_headers", `/*
   Content-Security-Policy: ${csp}; frame-ancestors 'none'

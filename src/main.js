@@ -51,8 +51,7 @@ const onChange = () => { refreshPreview(); };
 async function scanAddress(owner) {
   Object.assign(state, { owner, client: makeClient(network()), plan: null });
   say("Scanning…");
-  state.groups = await scanCoins(state.client, owner);
-  state.nfts = await scanNfts(state.client, owner);
+  [state.groups, state.nfts] = await Promise.all([scanCoins(state.client, owner), scanNfts(state.client, owner)]);
   render(state, onChange);
   $("#out").hidden = false;
   $("#amt").textContent = "…";

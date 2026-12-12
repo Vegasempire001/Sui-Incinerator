@@ -25,8 +25,8 @@ Connect the repository. Netlify reads `netlify.toml`. For Cloudflare Pages set b
 ## Option C: Vercel
 Import the repository. `vercel.json` sets the build and output folder.
 
-## After changing the import map
-Update the `@mysten/sui` version in `package.json` as well (the import map lists the `grpc` and `transactions` entries), then run `npm install` and `npm test`. The build refuses to run if the two versions differ.
+## Updating a library
+Change its version in `package.json`, run `npm install`, then `npm test` and `npm run preview`. The build bundles the exact version from `package-lock.json`.
 
 ## Platform fee wallet
 The wallet that receives the platform's share is set at build time, so you don't have to edit code:
